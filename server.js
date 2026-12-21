@@ -1,21 +1,21 @@
-require("dotenv").config();
-const express = require("express");
+import User_service from './src/routes/user.routes.js'
+
+import dotenv from 'dotenv'
+dotenv.config()
+import express from 'express'
 const app = express();
 app.use(express.json());
 
+
 // Cloudinary configuration
-const testConnection = require('./src/config/cloudinary');
+import {testConnection} from './src/config/cloudinary.js';
 testConnection()
 
 //database connection
-const connectdb=require('./src/config/db')
+import connectdb from './src/config/db.js'
 connectdb()
 
+app.use('/user',User_service)
+
 // Start server
-app.listen(process.env.PORT,(err)=>{
-    if (err){
-        console.log(err)
-    }else{
-        console.log(`Server started successfully at port ${process.env.PORT}`)
-    }
-})
+app.listen(process.env.PORT,console.log(`Server started successfully at port ${process.env.PORT}`))
