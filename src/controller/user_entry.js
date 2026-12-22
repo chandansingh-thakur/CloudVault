@@ -1,5 +1,6 @@
 import User from '../models/user.model.js';
 import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken'
 
 export const signup = async (req, res) => {
   try {
@@ -44,3 +45,29 @@ export const signup = async (req, res) => {
     return res.status(500).send({ message: 'Server error', error: error.message });
   }
 };
+
+
+export const login=async (req,res)=>{
+  try{
+    const details = req.body
+    //if email and password both did not benn provided
+    if (!details.email || !details.password){
+      return res.status(400).json({message:"Please provide email and password atleast.."})
+    }
+    //getting user from database
+    const user = await User.findOne({email:details.email})
+    if (!user){
+      return res.status(404).json({message:`User with email ${details.email} not found`})
+    }
+    //matching password
+    const match_password=await bcrypt.compare(details.password,user.password)
+    if (!match_password){
+      return res.status(400).send({message:"Please enter valid password."})
+    }
+    //creating token
+    const token = jwt.sign({email:user.email,role:user.role},process.env.jwt_secret,{expiresIn:'1h'})
+    res.status(200).send({message:'User successfully logged in. copy the tokens in headers for furher operations',token})
+  }catch(err){
+    res.status(500).send('Internal server error')
+  }
+}

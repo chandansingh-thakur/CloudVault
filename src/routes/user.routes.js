@@ -1,9 +1,11 @@
 import express from 'express'
 const router=express.Router()
-import { signup } from '../controller/user_entry.js'
+import { signup,login } from '../controller/user_entry.js'
+import { autherize } from '../middleware/autherize.js'
 
-//adding user
-console.log(1)
+//adding user in database
 router.post('/signup',signup)
+router.post('/login',login)
+
 
 export default router
