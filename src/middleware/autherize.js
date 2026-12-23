@@ -14,3 +14,7 @@ export const autherize=(req,res,next)=>{
         next()
     }catch(err){next(err)}
 }
+
+export const middleware_err=(err,req,res,next)=>{
+    res.status(500).send('There is an internal server error try again later')
+}

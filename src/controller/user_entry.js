@@ -73,12 +73,37 @@ export const login=async (req,res)=>{
 }
 
 //here logout means deleting user permanently
-export const logout=(req,res)=>{
+export const logout= async (req,res)=>{
   try{
     email=req.user.email
-    const del_user=User.findOneAndDelete({email})
+    const del_user=await User.findOneAndDelete({email})
     res.status(200).send({message:`User with email ${email} is been loggedout`})
   }catch(err){
-    res.status(500).send('There is an issue try again later.')
+    return res.status(500).send('There is an issue try again later.')
   }
 }
+
+export const update = async(req,res)=>{
+  try{
+    const details = req.body
+    if (!details){
+      return res.status(401).send('ENter something to update')
+    }
+    let user=await  User.findOne({email:req.user.email})
+    if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+    }
+
+    if (details.password){
+      user.password = await bcrypt.hash(details.password.trim(), 10);
+    }
+
+    if (details.name){
+      user.name = details.name.toLowerCase().trim();
+    }
+    
+    user.save()
+    res.status(200).send({message:`Your details have been updated`})
+  }catch(err){
+    res.status(500).send(`Internal server error`)
+  }}
