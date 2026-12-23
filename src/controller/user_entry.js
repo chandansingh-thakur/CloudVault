@@ -71,3 +71,14 @@ export const login=async (req,res)=>{
     res.status(500).send('Internal server error')
   }
 }
+
+//here logout means deleting user permanently
+export const logout=(req,res)=>{
+  try{
+    email=req.user.email
+    const del_user=User.findOneAndDelete({email})
+    res.status(200).send({message:`User with email ${email} is been loggedout`})
+  }catch(err){
+    res.status(500).send('There is an issue try again later.')
+  }
+}
