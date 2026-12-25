@@ -1,5 +1,6 @@
 import User_service from './src/routes/user.routes.js'
 import { middleware_err } from './src/middleware/autherize.js'
+import file_service from './src/routes/files.routes.js'
 
 import dotenv from 'dotenv'
 dotenv.config()
@@ -16,8 +17,10 @@ testConnection()
 import connectdb from './src/config/db.js'
 connectdb()
 
+//user routes
 app.use('/user',User_service)
-
+//file routes
+app.use('/files',file_service)
 
 //error handlers
 app.use((req, res) => {

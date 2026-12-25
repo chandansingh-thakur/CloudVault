@@ -65,7 +65,7 @@ export const login=async (req,res)=>{
       return res.status(400).send({message:"Please enter valid password."})
     }
     //creating token
-    const token = jwt.sign({email:user.email,role:user.role},process.env.jwt_secret,{expiresIn:'1h'})
+    const token = jwt.sign({email:user.email,role:user.role,id:user._id},process.env.jwt_secret,{expiresIn:'1h'})
     res.status(200).send({message:'User successfully logged in. copy the tokens in headers for furher operations',token})
   }catch(err){
     res.status(500).send('Internal server error')

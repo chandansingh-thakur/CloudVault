@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 const FileSchema = new mongoose.Schema({
 
@@ -16,7 +16,7 @@ const FileSchema = new mongoose.Schema({
 
     fileType: {
         type: String,
-        enum: ["pdf", "image", "video", "document", "other"],
+        enum: ["pdf", "image", "document", "texts",'other'],
         default: "other"
     },
 
@@ -46,4 +46,5 @@ const FileSchema = new mongoose.Schema({
 // Useful for fetching a user's files efficiently
 FileSchema.index({ userId: 1, createdAt: -1 });
 
-module.exports = mongoose.model("File", FileSchema);
+ 
+export default mongoose.model("File", FileSchema);
