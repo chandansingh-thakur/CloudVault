@@ -62,3 +62,38 @@ export const file_upload= async (req,res)=>{
         res.status(500).send({success:false,message:`Internal server error`})
     }
 }
+
+
+//getting all type of files
+export const getallFiles = async (req, res) => {
+    try {
+        const userId=req.user.id;
+        let allfiles=await File.find({userId})
+        if (!allfiles){
+            return res.status(404).send({success:false,message:`No files found`})
+        }
+        const copy=allfiles.map(e => {
+            let file=e.toObject()
+            delete file.userId
+            delete file.mimeType
+            delete file.cloudinaryUrl
+            return file
+        });
+        console.log(allfiles,copy)
+        return res.status(200).send({
+            success:true,
+            length:allfiles.length,
+            files:copy
+        })
+
+    } catch (error) {
+        console.error('Get files error:', error);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Unable to fetch files'
+        });
+    }
+};
+
+//now next onwards different type of files
