@@ -2,6 +2,7 @@ import express from 'express'
 import File from '../models/file.model.js'
 import path from 'path'
 import User from '../models/user.model.js'
+import { filetemplate,lastxdays } from '../services/file_type_template.js'
 
 //finally uploading files on database 
 export const file_upload= async (req,res)=>{
@@ -79,7 +80,6 @@ export const getallFiles = async (req, res) => {
             delete file.cloudinaryUrl
             return file
         });
-        console.log(allfiles,copy)
         return res.status(200).send({
             success:true,
             length:allfiles.length,
@@ -97,3 +97,148 @@ export const getallFiles = async (req, res) => {
 };
 
 //now next onwards different type of files
+export const getimages =async (req,res)=>{
+    try{
+        const files= await filetemplate('image',req.user.id)
+        if (files.length===0){
+            return res.status(404).send({success:false,message:'No image found'})
+        }
+        return res.status(200).send({message:true,files})
+
+    } catch (error) {
+        console.error('Get files error:', error);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Unable to fetch files'
+        });
+    }
+}
+
+export const getpdfs =async (req,res)=>{
+    try{
+        const files= await filetemplate('pdf',req.user.id)
+        if (files.length===0){
+            return res.status(404).send({success:false,message:'No pdf found'})
+        }
+        return res.status(200).send({message:true,files})
+
+    } catch (error) {
+        console.error('Get files error:', error);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Unable to fetch files'
+        });
+    }
+}
+
+export const getdocuments =async (req,res)=>{
+    try{
+        const files= await filetemplate('document',req.user.id)
+        if (files.length===0){
+            return res.status(404).send({success:false,message:'No document found'})
+        }
+        return res.status(200).send({message:true,files})
+
+    } catch (error) {
+        console.error('Get files error:', error);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Unable to fetch files'
+        });
+    }
+}
+
+export const gettexts =async (req,res)=>{
+    try{
+        const files= await filetemplate('texts',req.user.id)
+        if (files.length===0){
+            return res.status(404).send({success:false,message:'No texts found'})
+        }
+        return res.status(200).send({message:true,files})
+
+    } catch (error) {
+        console.error('Get files error:', error);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Unable to fetch files'
+        });
+    }
+}
+
+export const getothers =async (req,res)=>{
+    try{
+        const files= await filetemplate('others',req.user.id)
+        if (files.length===0){
+            return res.status(404).send({success:false,message:'No others found'})
+        }
+        return res.status(200).send({message:true,files})
+
+    } catch (error) {
+        console.error('Get files error:', error);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Unable to fetch files'
+        });
+    }
+}
+
+export const getremainedmemeory =async (req,res)=>{
+    try{
+        const user = await  User.findOne({_id:req.user.id})
+        if (!user){
+            return res.status(404).send({success:false,message:'no user found .'})
+        }
+        return res.status(200).send({success:true,message:`Your remaining space is ${user.allotted_space-user.used_space} MB.`})
+    }catch(err){
+        return res.status(500).send({success:false,message:'cannot get memeory'})
+    }
+}
+
+export const lastxfiles =async (req,res)=>{
+    try{
+        const x= Number(req.params.x)
+        if (!Number.isInteger(x) || x <= 0) {
+        return res.status(400).send({
+            success: false,
+            message: 'Please provide a valid positive number of files.',
+        });
+        }
+        const files = await File.find({ userId: req.user.id }).sort({ createdAt: -1 }).limit(x).select('-mimeType -cloudinaryUrl -userId').lean();
+        if (!files){
+            return res.status(404).send({success:false,message:'No files found.'})
+        }
+        return res.status(200).send({success:true,message:`Your last ${x} uploaded files `,files})
+    }catch(err){
+        return res.status(500).send({success:false,message:'cannot get files'})
+    }
+}
+
+export const oneweekfile =async (req,res)=>{
+    try{
+        const files =await  lastxdays(7,req.user.id)
+        console.log(files)
+        if (!files){
+            return res.status(404).send({success:false,message:'No files found.'})
+        }
+        return res.status(200).send({success:true,message:`Your last 1 week uploaded files `,files})
+    }catch(err){
+        return res.status(500).send({success:false,message:'cannot get files'})
+    }
+}
+
+export const onemonthfile =async (req,res)=>{
+    try{
+        const files = await lastxdays(30,req.user.id)
+        if (!files){
+            return res.status(404).send({success:false,message:'No files found.'})
+        }
+        return res.status(200).send({success:true,message:`Your last 30 days uploaded files `,files})
+    }catch(err){
+        return res.status(500).send({success:false,message:'cannot get files'})
+    }
+}

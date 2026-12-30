@@ -3,12 +3,25 @@ const router=express.Router()
 import upload from '../middleware/file_upload.js'
 import { cloud_upload } from '../middleware/cloud_upload.js'
 import { autherize } from '../middleware/autherize.js'
-import { file_upload ,getallFiles} from '../controller/file_handel.js'
+import { file_upload ,onemonthfile,oneweekfile,getallFiles,getimages,getdocuments,getothers,gettexts,getpdfs,getremainedmemeory,lastxfiles} from '../controller/file_handel.js'
 
 //write logic of request
 router.use(autherize)
 router.post('/single',upload.single("file"),cloud_upload,file_upload)
 router.post('/multiple',upload.array("files"),cloud_upload,file_upload)
 router.get('/',getallFiles)
+router.get('/images',getimages)
+router.get('/pdfs',getpdfs)
+router.get('/documents',getdocuments)
+router.get('/others',getothers)
+router.get('/texts',gettexts)
+router.get('/memory',getremainedmemeory)
+//last x files
+router.get('/last/:x',lastxfiles)
+//one week files
+router.get('/oneweek',oneweekfile)
+//last one month files
+router.get('/onemonth',onemonthfile)
+
 
 export default router
