@@ -77,7 +77,7 @@ export const logout= async (req,res)=>{
   try{
     email=req.user.email
     const del_user=await User.findOneAndDelete({email})
-    res.status(200).send({message:`User with email ${email} is been loggedout`})
+    res.status(200).send({message:`User with email ${email} is been signedout`})
   }catch(err){
     return res.status(500).send('There is an issue try again later.')
   }

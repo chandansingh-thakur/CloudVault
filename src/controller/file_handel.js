@@ -242,3 +242,31 @@ export const onemonthfile =async (req,res)=>{
         return res.status(500).send({success:false,message:'cannot get files'})
     }
 }
+
+export const change_name = async (req,res)=>{
+    const details = req.body;
+    if ((!details.publicId || !details.id) && !details.fileName){
+        return res.status(400).send({success:false,message:`Enter publicId or filesid and fileName`})
+    }
+    if (details.publicId){
+        var file=await File.findOne({publicId:details.publicId}).select('-mimeType -cloudinaryUrl -UserId')
+    }else{
+        var file=await File.findOne({_id:details.id}).select('-mimeType','-cloudinaryUrl', '-UserId')
+    }
+    if (!file){
+        return res.status(404).send({success:false,message:`No file found by this publicId fileid`})
+    }
+    const ext=file.fileName.split('.').at(-1)
+    file.fileName=`${details.fileName}.${ext}`
+    await file.save()
+    return res.status(200).send({success:true,message:'Filename is updated',file})
+}
+
+export const deletefile = async (req,res)=>{
+    const _id=req.params.id
+    let del_file =await File.findOneAndDelete({_id})
+    if (!del_file){
+        return res.status(404).send({success:false,message:'cannot delete file does not exist'})
+    }
+    return res.status(200).send({success:true,message:'file is been deleted'})
+}
